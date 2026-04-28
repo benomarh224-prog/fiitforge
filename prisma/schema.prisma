@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String   @default("Athlete")
+  age             Int      @default(25)
+  height          Float    @default(175.0)
+  weight          Float    @default(70.0)
+  fitnessGoal     String   @default("maintain")
+  experienceLevel String   @default("beginner")
+  equipment       String   @default("gym")
+  avatarUrl       String   @default("")
+  streak          Int      @default(0)
+  longestStreak   Int      @default(0)
+  lastWorkoutDate String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workoutLogs     WorkoutLog[]
+  dailyPrograms   DailyProgram[]
+  nutritionLogs   NutritionLog[]
+  achievements    Achievement[]
+  favoriteWorkouts FavoriteWorkout[]
+  chatMessages    ChatMessage[]
+}
+
+model WorkoutLog {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  exercises String   @default("[]")
+  duration  Int      @default(0)
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailyProgram {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  warmup    String   @default("[]")
+  exercises String   @default("[]")
+  cooldown  String   @default("[]")
+  completed Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model NutritionLog {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  calories  Int      @default(0)
+  protein   Int      @default(0)
+  carbs     Int      @default(0)
+  fats      Int      @default(0)
+  water     Int      @default(0)
+  meals     String   @default("[]")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  userId      String
+  type        String
+  name        String
+  description String
+  earnedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model FavoriteWorkout {
+  id          String   @id @default(cuid())
+  userId      String
+  workoutName String
+  exercises   String   @default("[]")
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
